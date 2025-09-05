@@ -10,10 +10,16 @@
 
 let playBtn = document.getElementById("play-button");
 playBtn.addEventListener("click", play);
-
 let userInput = document.getElementById("user-Input");
-
+userInput.addEventListener("click", erase);
 let resultArea = document.getElementById("result");
+let resetBtn = document.getElementById("reset-button");
+resetBtn.addEventListener("click", reset);
+let chanceArea = document.getElementById("chance-area");
+
+let chances = 5;
+let gameOver = false;
+let history = [];
 
 // 랜덤번호 지정
 let computerNum = 0 ;
@@ -29,10 +35,48 @@ pickRandomNum();
 function play(){
   // console.log("시작");
   let userValue = userInput.value;
+
+  // 유효성 검사
+  if(userValue<1 || userValue>100){
+    resultArea.textContent = "1과 100사이 숫자만 입력하세요";
+    return;
+  }
+  if(history.includes(userValue)){
+    resultArea.textContent = "이미 입력한 숫자입니다";
+    return;
+  }
+
+  chances--; // 누를때 마다 기회 줄어듬
+  chances>0 ? chanceArea.textContent = `남은 기회 : ${chances}` : chanceArea.textContent = `남은 기회 없음`;
+  history.push(userValue);
+
   if(userValue < computerNum){
     resultArea.textContent = "UP";
   }else if(userValue > computerNum){
     resultArea.textContent = "DOWN";
-  }else resultArea.textContent = "정답";
+  }else {
+    resultArea.textContent = "정답";
+    gameOver = true;
+  }
+  if(chances < 1) gameOver = true;
+  if(gameOver == true){
+    playBtn.disabled = true;
+    history = [];
+  }
 }
 
+// 리셋 버튼
+function reset(){
+  // user input창 정리
+  userInput.value = "";
+  // 새로운 번호 생성
+  pickRandomNum();
+  history = [];
+  playBtn.disabled = false;
+  resultArea.textContent = "결과값은?"
+}
+
+// 유저 편의 기능
+function erase(){
+  userInput.value = "";
+}
